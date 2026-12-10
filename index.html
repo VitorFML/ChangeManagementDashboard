@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Change Management | e-Motors</title>
+    <!-- Fontes e biblioteca de Excel ficam na pasta vendor/: o painel não depende de internet -->
+    <link rel="stylesheet" href="vendor/fontes/fontes.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="vendor/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <div class="frame">
+      <!-- Barra lateral em pílula: áreas, personalização e ações -->
+      <aside class="rail" id="side">
+        <div class="rail-nav">
+          <div class="rail-logo" aria-label="eMotors">
+            <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>
+            <b class="rail-text">eMotors</b>
+          </div>
+          <button type="button" class="rail-link on" data-vista="tracker" title="Change Tracker">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+            <span class="rail-text">Change Tracker</span>
+          </button>
+          <button type="button" class="rail-link" data-vista="plano" title="Plano de ação">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg>
+            <span class="rail-text">Plano de ação</span>
+          </button>
+          <span class="rail-sep" aria-hidden="true"></span>
+          <button type="button" class="rail-link" id="btn-editar" aria-pressed="false" title="Personalizar o painel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            <span class="rail-text">Personalizar</span>
+          </button>
+        </div>
+        <div class="rail-nav rail-bottom">
+          <label class="rail-link" title="Atualizar planilha (.xlsx): Change Tracker ou BI MOTO. Pede a senha de publicação.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 20h14"/></svg>
+            <span class="rail-text">Atualizar planilha</span>
+            <input type="file" id="input-planilha" accept=".xlsx,.xlsm,.xls" hidden />
+          </label>
+          <button type="button" class="rail-link rail-toggle" id="side-toggle" title="Expandir menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            <span class="rail-text">Recolher</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="app" id="topo">
+        <!-- Faixa escura do topo -->
+        <header class="hero">
+          <div class="hero-txt">
+            <span class="hero-sobre">eMotors · Engenharia · 00-PE80-00002</span>
+            <h1 id="hero-titulo">Change <em>Management</em></h1>
+            <p class="hero-sub" id="subtitulo">Alterações de engenharia · ECN, MCN e PCN</p>
+          </div>
+          <div class="hero-lado">
+            <div class="hero-medida">
+              <div class="hero-anel" id="hero-anel"></div>
+              <span id="hero-rotulo">finalizado</span>
+            </div>
+            <span class="hero-base" id="lbl-base">—</span>
+          </div>
+        </header>
+
+        <!-- ================= Change Tracker ================= -->
+        <section class="vista" id="vista-tracker">
+          <div class="toolbar">
+            <nav class="tabs" id="f-situacao" aria-label="Situação"></nav>
+            <div class="seg" id="f-cliente" role="group" aria-label="Cliente"></div>
+            <div class="seg" id="f-tipo" role="group" aria-label="Tipo">
+              <button data-value="">Todos</button>
+              <button data-value="ECN">ECN</button>
+              <button data-value="MCN">MCN</button>
+              <button data-value="PCN">PCN</button>
+            </div>
+            <div class="select-wrap">
+              <select id="f-solicitante" class="select" aria-label="Solicitante"></select>
+            </div>
+            <div class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="f-busca" placeholder="Buscar ECN, modelo…" aria-label="Buscar no Change Tracker" />
+            </div>
+          </div>
+          <div class="chips" id="chips"></div>
+
+          <main class="painel" id="painel-tracker">
+            <section class="kpis" data-w="kpis" id="kpis"></section>
+
+            <section class="card" data-w="clientes">
+              <header class="card-head"><div><h2>Clientes</h2><p class="card-sub">clique para filtrar</p></div></header>
+              <div class="card-body"><div class="client-list" id="ch-clientes"></div></div>
+            </section>
+
+            <section class="card" data-w="modelos">
+              <header class="card-head">
+                <div><h2>Modelos com mais alterações</h2><p class="card-sub">notificações que citam cada modelo · clique para filtrar</p></div>
+                <div class="legend" id="legend-modelos"></div>
+              </header>
+              <div class="card-body fixo"><div id="ch-modelos" class="cols"></div></div>
+            </section>
+
+            <section class="card" data-w="resp">
+              <header class="card-head"><div><h2>Responsáveis</h2><p class="card-sub">solicitantes por volume · passe o mouse para ver os tipos</p></div></header>
+              <div class="card-body"><div id="ch-resp" class="people"></div></div>
+            </section>
+
+            <section class="card" data-w="cal">
+              <header class="card-head">
+                <h2>Agenda</h2>
+                <div class="cal-nav">
+                  <button id="cal-prev" aria-label="Mês anterior">‹</button>
+                  <span id="cal-mes"></span>
+                  <button id="cal-next" aria-label="Próximo mês">›</button>
+                </div>
+              </header>
+              <div class="card-body"><div id="ch-cal" class="cal-wrap"></div></div>
+            </section>
+
+            <section class="card" data-w="ciclo" id="sec-ciclo">
+              <header class="card-head">
+                <div><h2>Ciclo das alterações recentes</h2><p class="card-sub" id="ciclo-sub">da criação à implementação efetiva</p></div>
+                <div class="legend"><span><i class="lg-open"></i>Criação</span><span><i class="lg-fill"></i>Implementação</span></div>
+              </header>
+              <div class="search search-sm">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="ciclo-busca" placeholder="Pesquisar número, descrição, cliente…" aria-label="Pesquisar no ciclo" />
+              </div>
+              <div class="card-body">
+                <div id="ch-ciclo" class="gantt"></div>
+                <button class="mais" id="ciclo-mais" hidden></button>
+              </div>
+            </section>
+
+            <section class="card" data-w="meta">
+              <header class="card-head">
+                <div><h2>Meta de 30 dias</h2><p class="card-sub" id="meta-sub">prazo máximo para fechar uma notificação</p></div>
+              </header>
+              <div class="card-body"><div id="ch-meta"></div></div>
+            </section>
+
+            <section class="card" data-w="aprov">
+              <header class="card-head">
+                <div><h2>Em aprovação <span class="tag" id="lbl-aprov">0</span></h2><p class="card-sub">notificações com a coluna FASE preenchida</p></div>
+                <div class="card-ferr">
+                  <div class="legend" id="legend-fases"></div>
+                  <div class="search search-sm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="aprov-busca" placeholder="Pesquisar…" aria-label="Pesquisar nas notificações em aprovação" />
+                  </div>
+                </div>
+              </header>
+              <div class="card-body"><div id="ch-aprov"></div></div>
+            </section>
+
+            <section class="card" data-w="push">
+              <header class="card-head">
+                <div><h2>Push e implementação <span class="tag" id="lbl-push">0</span></h2><p class="card-sub">push feito = data de implementação preenchida · implementada = data de hoje ou anterior</p></div>
+                <div class="card-ferr">
+                  <div class="seg seg-sm" id="f-push" role="group" aria-label="Situação do push"></div>
+                  <div class="search search-sm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="push-busca" placeholder="Pesquisar…" aria-label="Pesquisar em push e implementação" />
+                  </div>
+                </div>
+              </header>
+              <div class="card-body"><div id="ch-push"></div></div>
+              <div class="pager" id="pager"></div>
+            </section>
+          </main>
+        </section>
+
+        <!-- ================= Plano de ação ================= -->
+        <section class="vista" id="vista-plano" hidden>
+          <div class="toolbar">
+            <div class="seg" id="pf-tipo" role="group" aria-label="Tipo"></div>
+            <div class="seg" id="pf-grupo" role="group" aria-label="Cliente"></div>
+            <div class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="pf-busca" placeholder="Buscar notificação, responsável…" aria-label="Buscar no plano de ação" />
+            </div>
+          </div>
+          <div class="chips" id="pf-chips"></div>
+
+          <main class="painel" id="painel-plano">
+            <section class="kpis" data-w="pl-kpis" id="pl-kpis"></section>
+
+            <section class="card" data-w="pl-burn">
+              <header class="card-head">
+                <div><h2>Evolução do backlog</h2><p class="card-sub" id="pl-burn-sub">notificações que seguem abertas, dia a dia</p></div>
+                <div class="legend"><span><i class="lg-linha"></i>Em aberto</span><span><i class="lg-linha tracejada"></i>Projeção no ritmo atual</span></div>
+              </header>
+              <div class="card-body fixo" id="pl-burn"></div>
+            </section>
+
+            <section class="card" data-w="pl-dia">
+              <header class="card-head"><div><h2>Fechadas por dia</h2><p class="card-sub" id="pl-dia-sub">últimos 15 dias úteis</p></div></header>
+              <div class="card-body fixo"><div id="pl-dia" class="cols"></div><div class="cols-labels"></div></div>
+            </section>
+
+            <section class="card" data-w="pl-fases">
+              <header class="card-head">
+                <div><h2>Abertas por status e tipo</h2><p class="card-sub">em que etapa cada notificação parou · clique para filtrar</p></div>
+                <div class="legend" id="pl-fases-legenda"></div>
+              </header>
+              <div class="card-body"><div id="pl-fases" class="hrows"></div></div>
+            </section>
+
+            <section class="card" data-w="pl-idade">
+              <header class="card-head"><div><h2>Tempo em aberto</h2><p class="card-sub" id="pl-idade-sub">da criação até hoje</p></div></header>
+              <div class="card-body fixo"><div id="pl-idade" class="cols"></div><div class="cols-labels"></div></div>
+            </section>
+
+            <section class="card" data-w="pl-prog">
+              <header class="card-head"><div><h2>Progresso do fechamento</h2><p class="card-sub">fechadas sobre a base do corte · clique para filtrar</p></div></header>
+              <div class="card-body"><div id="pl-prog" class="progs"></div></div>
+            </section>
+
+            <section class="card" data-w="pl-resp">
+              <header class="card-head"><div><h2>Responsáveis</h2><p class="card-sub">abertas por responsável (aba Names)</p></div></header>
+              <div class="card-body"><div id="pl-resp" class="people"></div></div>
+            </section>
+
+            <section class="card" data-w="pl-tabela">
+              <header class="card-head">
+                <div><h2>Notificações <span class="tag" id="pl-tabela-tag">0</span></h2><p class="card-sub">dias em aberto = da criação até hoje (ou até o fechamento)</p></div>
+                <div class="card-ferr">
+                  <div class="seg seg-sm" id="pf-tabela" role="group" aria-label="Situação"></div>
+                  <div class="search search-sm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" id="pl-tabela-busca" placeholder="Pesquisar…" aria-label="Pesquisar nas notificações do plano" />
+                  </div>
+                </div>
+              </header>
+              <div class="card-body"><div id="pl-tabela"></div></div>
+              <div class="pager" id="pl-pager"></div>
+            </section>
+          </main>
+        </section>
+
+        <footer class="foot" id="foot"></footer>
+      </div>
+    </div>
+
+    <!-- Barra do modo "Personalizar" -->
+    <div class="doca" id="doca" role="region" aria-label="Personalizar painel" hidden>
+      <div class="doca-txt"><b>Personalizando</b><span>Arraste um card para mover e puxe o canto para mudar o tamanho.</span></div>
+      <div class="doca-ocultos" id="doca-ocultos"></div>
+      <button type="button" class="btn-sec" id="doca-restaurar">Restaurar padrão</button>
+      <button type="button" class="btn-pri" id="doca-ok">Concluir</button>
+    </div>
+
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+    <!-- Senha para publicar a planilha no servidor -->
+    <dialog class="modal" id="dlg-senha">
+      <form id="form-senha">
+        <h3 id="senha-titulo">Publicar planilha para todos</h3>
+        <p class="modal-sub" id="senha-arquivo"></p>
+        <input type="password" id="senha-upload" class="modal-input" placeholder="Senha de atualização" aria-label="Senha de atualização" autocomplete="current-password" required />
+        <p class="modal-erro" id="senha-erro" role="alert"></p>
+        <div class="modal-acoes">
+          <button type="button" class="btn-sec" id="senha-cancelar">Cancelar</button>
+          <button type="submit" class="btn-pri" id="senha-ok">Publicar</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <!-- data/*.js só são usados ao abrir da pasta; no Node-RED os dados vêm de /api/change-management/ -->
+    <script src="data/tracker.js"></script>
+    <script src="data/plano.js"></script>
+    <script src="js/logica.js"></script>
+    <script src="js/util.js"></script>
+    <script src="js/painel.js"></script>
+    <script src="js/tracker.js"></script>
+    <script src="js/plano.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
